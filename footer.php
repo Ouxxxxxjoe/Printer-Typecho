@@ -12,15 +12,6 @@
         $printerLlmIndexUrl = function_exists('printerPaperLlmIndexUrl') ? printerPaperLlmIndexUrl($printerFooterOptions) : '';
         $printerSocialEmail = trim((string) $this->options->socialEmail);
         $printerSocialEmail = filter_var($printerSocialEmail, FILTER_VALIDATE_EMAIL) ? $printerSocialEmail : '';
-        $printerVisitStatsEnabled = function_exists('printerPaperIsVisitStatsEnabled') ? printerPaperIsVisitStatsEnabled($printerFooterOptions) : true;
-        $printerFooterStats = array('total' => 0, 'today' => 0);
-        if ($printerVisitStatsEnabled && function_exists('printerPaperGetFinalVisitStats')) {
-          try {
-            $printerFooterStats = printerPaperGetFinalVisitStats();
-          } catch (Exception $e) {
-            $printerFooterStats = array('total' => 0, 'today' => 0);
-          }
-        }
       ?>
       <div class="site-footer-card">
         <!-- 社交链接 -->
@@ -75,15 +66,6 @@
             &copy; <?php echo date('Y'); ?> <?php $this->options->title(); ?>
           <?php endif; ?>
         </div>
-
-        <?php if ($printerVisitStatsEnabled): ?>
-          <!-- 访问统计 -->
-          <div class="site-footer-stats" id="visit-stats">
-            <svg viewBox="0 0 24 24" style="width: 14px; height: 14px; vertical-align: middle; margin-right: 4px; fill: currentColor;" focusable="false" aria-hidden="true"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
-            总访问 <?php echo function_exists('printerPaperFormatVisitCount') ? printerPaperFormatVisitCount(isset($printerFooterStats['total']) ? $printerFooterStats['total'] : 0) : (int) (isset($printerFooterStats['total']) ? $printerFooterStats['total'] : 0); ?>
-            · 今日 <?php echo function_exists('printerPaperFormatVisitCount') ? printerPaperFormatVisitCount(isset($printerFooterStats['today']) ? $printerFooterStats['today'] : 0) : (int) (isset($printerFooterStats['today']) ? $printerFooterStats['today'] : 0); ?>
-          </div>
-        <?php endif; ?>
 
         <!-- 技术标识 -->
         <div class="site-footer-powered">

@@ -1,9 +1,9 @@
 <?php
 if (!defined('__TYPECHO_ROOT_DIR__')) exit;
 
-// 子系统拆分：访问统计 / LLM 可读内容 / Schema 结构化数据 / 正文 H1 降级
+// 子系统拆分：LLM 可读内容 / Schema 结构化数据 / 正文 H1 降级
 // 加载发生在所有模板之前，子文件中的函数在模板调用时已就绪。
-require_once __DIR__ . '/inc/visit-stats.php';
+// 注：站内访问统计子系统已移除，统计改由第三方平台（analyticsCode 字段注入）实现。
 require_once __DIR__ . '/inc/llm.php';
 require_once __DIR__ . '/inc/schema.php';
 require_once __DIR__ . '/inc/content-h1-demotion.php';
@@ -400,45 +400,9 @@ function themeConfig($form) {
     NULL,
     '',
     _t('网站统计代码'),
-    _t('粘贴第三方统计平台的追踪代码（如 Google Analytics、百度统计），代码将插入到页面底部')
+    _t('粘贴第三方统计平台的追踪代码（如 Google Analytics、百度统计、Umami、Plausible），代码将插入到页面底部')
   );
   $form->addInput($analyticsCode);
-
-  $enableVisitStats = new Typecho_Widget_Helper_Form_Element_Select(
-    'enableVisitStats',
-    array('1' => _t('启用'), '0' => _t('关闭')),
-    '1',
-    _t('访问统计'),
-    _t('控制页脚总访问 / 今日访问统计。关闭后不会创建统计表、启动 Session 或写入统计 Cookie')
-  );
-  $form->addInput($enableVisitStats);
-
-  $siteVisits = new Typecho_Widget_Helper_Form_Element_Text(
-    'siteVisits',
-    NULL,
-    '',
-    _t('初始总访问量'),
-    _t('设置一个起始值，新访问会自动累加。适用于从其他平台迁移过来的网站，留空则从 0 开始统计')
-  );
-  $form->addInput($siteVisits);
-
-  $todayVisits = new Typecho_Widget_Helper_Form_Element_Text(
-    'todayVisits',
-    NULL,
-    '',
-    _t('今日初始访问量'),
-    _t('设置今日访问的起始值，新访问会自动累加。每天零点自动清零，留空则从 0 开始')
-  );
-  $form->addInput($todayVisits);
-
-  $visitIncrement = new Typecho_Widget_Helper_Form_Element_Text(
-    'visitIncrement',
-    NULL,
-    '1',
-    _t('访问计数增量'),
-    _t('每次访问时增加的数值。默认为 1，如需加速增长可设为更大的数字')
-  );
-  $form->addInput($visitIncrement);
 
   // ===== 社交链接 =====
   $socialTitle = new Typecho_Widget_Helper_Layout();

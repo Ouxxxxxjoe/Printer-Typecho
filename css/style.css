@@ -1663,14 +1663,6 @@ html.dark .post-content tbody tr:nth-child(even) td {
   letter-spacing: 0.02em;
 }
 
-/* 访问统计 */
-.site-footer-stats {
-  font-size: 12px;
-  color: var(--muted);
-  margin-bottom: 16px;
-  letter-spacing: 0.05em;
-}
-
 /* 技术标识 */
 .site-footer-powered {
   font-size: 11px;
@@ -2642,11 +2634,6 @@ article .post-content img {
   .site-footer-copyright {
     font-size: 13px;
     margin-bottom: 10px;
-  }
-
-  .site-footer-stats {
-    font-size: 11px;
-    margin-bottom: 12px;
   }
 
   .site-footer-powered {

@@ -1,6 +1,6 @@
 # Printer（Typecho 主题）
 
-Printer 是一款仿打印纸 / 复古设备面板风格的 Typecho 主题，复刻自 [NOOC](https://nooc.me/) 的视觉方向并移植到 Typecho。主题支持黑暗模式、中文网字计划、自定义颜色、自定义背景、访问统计、社交链接和移动端适配。
+Printer 是一款仿打印纸 / 复古设备面板风格的 Typecho 主题，复刻自 [NOOC](https://nooc.me/) 的视觉方向并移植到 Typecho。主题支持黑暗模式、中文网字计划、自定义颜色、自定义背景、第三方统计代码注入、社交链接和移动端适配。
 
 ![Printer](./screenshot.png)
 
@@ -12,7 +12,7 @@ Printer 是一款仿打印纸 / 复古设备面板风格的 Typecho 主题，复
 - 首页信息区：展示最新文章、随机阅读入口和分类列表。
 - 文章页体验：分类标签、发布日期、预计阅读时长、阅读进度条、上一篇 / 下一篇导航。
 - 评论区：适配 Typecho 原生评论、分页和登录态。
-- 访问统计：支持总访问、今日访问、初始访问量和访问计数增量。
+- 访问统计：主题内置统计已移除，统一改由第三方统计平台实现（在后台粘贴统计代码即可注入页面底部）。
 - AI 可读内容出口：在首页和文章页输出 Schema.org JSON-LD，并提供 `LLM.php` Markdown 索引页面模板（部署为 `/llms.html`）；配套插件 Printerllm 还可生成遵循 llmstxt.org 规范的根目录 `/llms.txt` 静态文件。
 - 社交链接：支持 GitHub、Twitter / X、微博、邮箱和 RSS。
 - 响应式适配：覆盖手机、横屏移动端、平板、触摸设备和减少动画偏好。
@@ -34,10 +34,9 @@ Printer 是一款仿打印纸 / 复古设备面板风格的 Typecho 主题，复
 - `archive.php`：复用 `index.php` 输出归档类页面。
 - `comments.php`：评论列表和评论表单。
 - `header.php`：公共头部、导航、搜索、日夜模式按钮、自定义字体和背景变量。
-- `footer.php`：公共页脚、社交链接、访问统计输出和前端交互脚本。
+- `footer.php`：公共页脚、社交链接和前端交互脚本。
 - `LLM.php`：AI 可读 Markdown 内容出口页面模板（通过新建独立页面渲染 `/llms.html`）。
 - `functions.php`：主题入口，加载 `inc/` 子系统，定义配置项（`themeConfig`）和公共工具函数（URL 清洗、文本处理、随机文章等）。
-- `inc/visit-stats.php`：访问统计子系统（建表、计数、Cookie+Session 去重、格式化）。
 - `inc/llm.php`：LLM 可读内容子系统（`/llms.html` 页面渲染、文章 / 页面 / 分类 URL 构造）。
 - `inc/schema.php`：Schema.org 结构化数据子系统（首页与文章页 JSON-LD）。
 - `404.php`：404 页面。
@@ -98,12 +97,9 @@ Printer 是一款仿打印纸 / 复古设备面板风格的 Typecho 主题，复
 
 ### 统计与追踪
 
-- **网站统计代码**：粘贴第三方统计平台脚本，主题会输出在页面底部。
-- **初始总访问量**：设置总访问量基数，适合从其他平台迁移时使用。
-- **今日初始访问量**：设置今日访问量基数。
-- **访问计数增量**：每次有效访问增加的数值，默认 `1`。
+- **网站统计代码**：粘贴第三方统计平台脚本（如 Google Analytics、百度统计、Umami、Plausible），主题会原样输出在页面底部。
 
-访问统计会自动创建 `printer_visit_stats` 数据表，并通过 Cookie + Session 做当天访问去重。由于主题会输出动态访问数据，不建议对整个页面做会吞掉动态内容的静态缓存。
+主题不再内置站内访问统计（无建表、无 Session、无 Cookie 打点、不发防缓存头），因此可以放心对全站启用静态缓存和 CDN。
 
 ### 社交链接
 
@@ -150,9 +146,31 @@ Printer 是一款仿打印纸 / 复古设备面板风格的 Typecho 主题，复
 ## 兼容与注意事项
 
 - 主题依赖 Typecho 原生模板接口和数据库接口。
-- 访问统计功能需要数据库有建表权限。
 - 自定义字体 CSS 和自定义背景图建议使用稳定的 HTTPS 链接。
-- 若站点启用了 CDN 或页面缓存，请确保不会缓存所有访客共用的动态访问统计结果。
+- 主题已移除站内访问统计子系统（不再创建 `printer_visit_stats` 表、不再启动 Session 或写入统计 Cookie），全站可安全启用 CDN / 页面静态缓存。如需清理历史遗留的统计表与配置，参见下方「站内统计数据清理（可选）」。
+- 若从旧版本升级，后台原有的「访问统计 / 初始总访问量 / 今日初始访问量 / 访问计数增量」配置项将不再显示，已保存的值会作为孤儿数据保留在 Typecho options 表中（不影响运行）。
+
+## 站内统计数据清理（可选）
+
+主题移除站内统计后，数据库中可能仍残留历史数据。如需彻底清理，请先备份数据库，再执行以下 SQL（将 `typecho_` 替换为你的实际表前缀）：
+
+```sql
+-- 删除统计表
+DROP TABLE IF EXISTS `typecho_printer_visit_stats`;
+
+-- 删除后台遗留的统计配置项
+DELETE FROM `typecho_options` WHERE `name` IN (
+  'enableVisitStats',
+  'siteVisits',
+  'todayVisits',
+  'visitIncrement',
+  'printerLastBaseTotal',
+  'printerLastBaseToday',
+  'printerLastBaseDate'
+);
+```
+
+执行后建议在 Typecho 后台 **控制台 → 数据 → 清理缓存**（如有）或刷新主题设置页确认配置项已重置。
 
 ## 致谢
 

@@ -1,13 +1,6 @@
 <?php
   $printerOptions = function_exists('printerPaperGetOptions') ? printerPaperGetOptions($this->options) : $this->options;
   $printerSiteUrl = function_exists('printerPaperOptionValue') ? printerPaperOptionValue($printerOptions, 'siteUrl') : '';
-  $printerVisitStatsEnabled = function_exists('printerPaperIsVisitStatsEnabled') ? printerPaperIsVisitStatsEnabled($printerOptions) : true;
-  if ($printerVisitStatsEnabled && function_exists('printerPaperSendVisitStatsNoCacheHeaders')) {
-    printerPaperSendVisitStatsNoCacheHeaders();
-  }
-  if ($printerVisitStatsEnabled && function_exists('printerPaperGetFinalVisitStats')) {
-    printerPaperGetFinalVisitStats();
-  }
   $printerFaviconUrl = function_exists('printerPaperSanitizeWebUrl') ? printerPaperSanitizeWebUrl($this->options->faviconUrl, $printerSiteUrl, true) : trim((string) $this->options->faviconUrl);
   $printerLogoUrl = function_exists('printerPaperSanitizeWebUrl') ? printerPaperSanitizeWebUrl($this->options->logoUrl, $printerSiteUrl, true) : trim((string) $this->options->logoUrl);
 ?>
