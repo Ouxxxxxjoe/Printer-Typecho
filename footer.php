@@ -195,7 +195,9 @@
 
       var update = function () {
         if (bar.style.display === 'none') return;
-        var total = article.offsetTop + article.offsetHeight - window.innerHeight;
+        // offsetTop 相对纸张容器，漏掉容器上方的头部高度会让进度提前走满；改用文档坐标
+        var articleTop = article.getBoundingClientRect().top + window.scrollY;
+        var total = articleTop + article.offsetHeight - window.innerHeight;
         target = total > 0 ? Math.min(100, Math.max(0, (window.scrollY / total) * 100)) : 100;
         if (reduceMotion) {
           // 降级：直接赋值，不加 lerp

@@ -202,28 +202,33 @@ function printerPaperLlmCategoryUrl($row, $options) {
   $siteUrl = rtrim((string) printerPaperOptionValue($options, 'siteUrl'), '/');
   $slug = isset($row['slug']) ? trim((string) $row['slug']) : '';
   $mid = isset($row['mid']) ? (int) $row['mid'] : 0;
-  $widgetUrl = '';
 
-  if ($mid > 0 && class_exists('Typecho_Widget')) {
-    $bufferLevel = ob_get_level();
-    try {
-      $categories = Typecho_Widget::widget('Widget_Metas_Category_List@printer_llm_category_list');
-      while ($categories->next()) {
-        if ((int) $categories->mid === $mid) {
+  // Typecho 对象池会缓存同名 widget，且其内部指针只能前进；
+  // 每次按需 mid 查找中途 break 会让后续查找错位。改为每请求完整遍历一次，
+  // 构建 mid => 固定链接 映射后查表，查找顺序不再影响结果。
+  static $categoryUrlMap = null;
+  if ($categoryUrlMap === null) {
+    $categoryUrlMap = array();
+    if (class_exists('Typecho_Widget')) {
+      $bufferLevel = ob_get_level();
+      try {
+        $categories = Typecho_Widget::widget('Widget_Metas_Category_List@printer_llm_category_list');
+        while ($categories->next()) {
           ob_start();
           $categories->permalink();
-          $widgetUrl = trim(ob_get_clean());
-          break;
+          $categoryUrlMap[(int) $categories->mid] = trim(ob_get_clean());
         }
-      }
-      if ($widgetUrl !== '') {
-        return printerPaperAbsoluteUrl($widgetUrl, printerPaperOptionValue($options, 'siteUrl'));
-      }
-    } catch (Exception $e) {
-      while (ob_get_level() > $bufferLevel) {
-        ob_end_clean();
+      } catch (Exception $e) {
+        while (ob_get_level() > $bufferLevel) {
+          ob_end_clean();
+        }
+        $categoryUrlMap = array();
       }
     }
+  }
+
+  if ($mid > 0 && isset($categoryUrlMap[$mid]) && $categoryUrlMap[$mid] !== '') {
+    return printerPaperAbsoluteUrl($categoryUrlMap[$mid], printerPaperOptionValue($options, 'siteUrl'));
   }
 
   $routeUrl = printerPaperTypechoRouteUrl('category', array(

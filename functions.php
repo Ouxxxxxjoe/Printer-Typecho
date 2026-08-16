@@ -68,11 +68,6 @@ if (false) {
     }
 }
 
-// Typecho 常量声明（用于 IDE 智能提示）
-if (!defined('__TYPECHO_ROOT_DIR__')) {
-    define('__TYPECHO_ROOT_DIR__', dirname(__DIR__));
-}
-
 function themeConfig($form) {
   /** @var Typecho_Widget_Helper_Form $form */
   
@@ -601,7 +596,11 @@ function printerPaperCssUrlValue($url, $siteUrl = '') {
 }
 
 function printerPaperPlainText($value, $limit = 0) {
-  $text = html_entity_decode(strip_tags((string) $value), ENT_QUOTES, 'UTF-8');
+  $text = (string) $value;
+  // 块级标签边界先转空格，避免 strip_tags 把相邻文字粘在一起（如 "a<br>b" → "ab"）
+  $text = preg_replace('/<br\s*\/?>/i', ' ', $text);
+  $text = preg_replace('/<\/(?:p|div|li|h[1-6]|blockquote|pre|tr|td|th|section|article|figure|figcaption)>\s*/i', ' ', $text);
+  $text = html_entity_decode(strip_tags($text), ENT_QUOTES, 'UTF-8');
   $text = preg_replace('/\s+/u', ' ', $text);
   $text = trim($text);
 
@@ -644,7 +643,8 @@ function printerPaperMarkdownLink($label, $url) {
   if ($label === '') {
     $label = $url;
   }
-  return '[' . $label . '](' . str_replace(')', '%29', $url) . ')';
+  $url = str_replace(array(' ', '(', ')'), array('%20', '%28', '%29'), $url);
+  return '[' . $label . '](' . $url . ')';
 }
 
 function printerPaperAbsoluteUrl($url, $siteUrl = '') {
@@ -665,6 +665,11 @@ function printerPaperAbsoluteUrl($url, $siteUrl = '') {
   if (strpos($url, '//') === 0) {
     $scheme = preg_match('/^https:\/\//i', $siteUrl) ? 'https:' : 'http:';
     return $scheme . $url;
+  }
+
+  // 只允许 http/https；data:、javascript: 等其它协议不拼接成坏链接
+  if (preg_match('/^[a-z][a-z0-9+.-]*:/i', $url)) {
+    return '';
   }
 
   if ($url[0] === '/') {
