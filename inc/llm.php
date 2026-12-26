@@ -28,6 +28,10 @@ function printerPaperLlmEnabled($options) {
 }
 
 function printerPaperLlmIndexUrl($options) {
+  if (!printerPaperLlmEnabled($options)) {
+    return '';
+  }
+
   $siteUrl = printerPaperOptionValue($options, 'siteUrl');
   $url = printerPaperOptionValue($options, 'llmIndexUrl');
   return printerPaperSanitizeLinkUrl($url, $siteUrl, true);

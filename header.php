@@ -8,7 +8,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="<?php $this->options->charset(); ?>">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>
     (function () {
       try {
@@ -31,15 +31,13 @@
   <link rel="stylesheet" href="<?php $this->options->themeUrl('css/style.css'); ?>">
   <?php
     $cnFontCssUrl = function_exists('printerPaperSanitizeWebUrl') ? printerPaperSanitizeWebUrl($this->options->cnFontCssUrl, $printerSiteUrl, false) : trim((string) $this->options->cnFontCssUrl);
-  ?>
-  <?php if ($cnFontCssUrl !== ''): ?>
-    <link rel="stylesheet" href="<?php echo htmlspecialchars($cnFontCssUrl, ENT_QUOTES, 'UTF-8'); ?>">
-  <?php endif; ?>
-  <?php
     $cnFontFamily = printerPaperNormalizeFontFamily($this->options->cnFontFamily);
     $cnFontScope = trim((string) $this->options->cnFontScope);
     $cnFontScope = in_array($cnFontScope, array('article', 'paper', 'all'), true) ? $cnFontScope : 'article';
   ?>
+  <?php if ($cnFontCssUrl !== '' && $cnFontFamily !== ''): ?>
+    <link rel="stylesheet" href="<?php echo htmlspecialchars($cnFontCssUrl, ENT_QUOTES, 'UTF-8'); ?>">
+  <?php endif; ?>
   <?php if ($cnFontFamily !== ''): ?>
     <script>
       (function () {
@@ -192,4 +190,5 @@
         </div>
       </div>
     </header>
+    <div class="printer-feed-slot" aria-hidden="true"></div>
     <main class="paper">
