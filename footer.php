@@ -332,6 +332,7 @@
       html += '</ul>';
       toc.innerHTML = html;
       document.body.appendChild(toc);
+      document.body.classList.add('has-toc');
 
       // 3. 滚动高亮当前章节（IntersectionObserver，复用入场动画机制）
       if ('IntersectionObserver' in window) {

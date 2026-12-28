@@ -3,8 +3,8 @@
  * 一款仿打印纸风格的 Typecho 主题。
  * @package Printer
  * @author zhinan
- * @version 1.6.3
- * @link https://zhinan.blog/
+ * @version 1.6.4
+ * @link https://github.com/Ouxxxxxjoe/Printer-Typecho
  */
 if (!defined('__TYPECHO_ROOT_DIR__')) exit;
 ?>
