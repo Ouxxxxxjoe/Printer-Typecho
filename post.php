@@ -3,12 +3,23 @@
 <div id="reading-progress" role="progressbar" aria-label="<?php _e('阅读进度'); ?>" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
 
 <article>
-  <p class="post-meta post-meta-category">
-    <span class="post-meta-label"><?php _e('分类'); ?></span>
-    <span class="post-meta-value">
-      <?php $this->category(''); ?>
-    </span>
-  </p>
+  <div class="post-taxonomy">
+    <p class="post-meta post-meta-category">
+      <span class="post-meta-label"><?php _e('分类'); ?></span>
+      <span class="post-meta-value">
+        <?php $this->category(''); ?>
+      </span>
+    </p>
+    <?php ob_start(); $this->tags('', true, ''); $printerPostTags = trim(ob_get_clean()); ?>
+    <?php if ($printerPostTags !== ''): ?>
+      <p class="post-meta post-meta-tags">
+        <span class="post-meta-label"><?php _e('标签'); ?></span>
+        <span class="post-meta-value">
+          <?php echo $printerPostTags; ?>
+        </span>
+      </p>
+    <?php endif; ?>
+  </div>
   <p class="post-date">
     <?php $this->date(); ?>
     <?php if ($this->options->showReadingTime == '1'): ?>

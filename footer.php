@@ -306,33 +306,72 @@
       var headings = content.querySelectorAll('h2, h3');
       if (headings.length < 2) return; // 少于 2 个标题不生成 TOC
 
-      // 1. 给标题生成 slug + id（中文保留，URL 安全转写）
-      var slugSet = {};
+      // 1. 给标题生成唯一 slug + id（保留已有 id，中文保留）
+      var usedSlugs = {};
       headings.forEach(function (h) {
-        var slug = makeSlug(h.textContent);
-        if (slugSet[slug]) {
-          slug = slug + '-' + (++slugSet[slug]);
-        } else {
-          slugSet[slug] = 1;
+        if (h.id) {
+          usedSlugs[h.id] = true;
+          return;
         }
+        var base = makeSlug(h.textContent) || 'section';
+        var slug = base;
+        var suffix = 2;
+        while (usedSlugs[slug] || document.getElementById(slug)) {
+          slug = base + '-' + suffix;
+          suffix++;
+        }
+        usedSlugs[slug] = true;
         h.id = slug;
       });
 
-      // 2. 构建 TOC DOM
+      // 2. 构建 TOC DOM：固定浮层，不占用正文版心
       var toc = document.createElement('nav');
+      toc.id = 'post-toc';
       toc.className = 'post-toc has-items';
       toc.setAttribute('aria-label', '文章目录');
       var html = '<p class="post-toc-title">目录</p><ul class="post-toc-list">';
       headings.forEach(function (h) {
-        var level = h.tagName.toLowerCase(); // h2 / h3
+        var level = h.tagName.charAt(1); // 2 / 3
         html += '<li class="toc-level-' + level + '">' +
-                '<a href="#' + h.id + '" data-toc-target="' + h.id + '">' +
-                escapeHtml(h.textContent.trim()) + '</a></li>';
+                '<a href="#' + escapeHtml(h.id) + '" data-toc-target="' + escapeHtml(h.id) + '">' +
+                escapeHtml((h.textContent || '').trim()) + '</a></li>';
       });
       html += '</ul>';
       toc.innerHTML = html;
+
+      var toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'post-toc-toggle';
+      toggle.setAttribute('aria-controls', 'post-toc');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', '打开文章目录');
+      toggle.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 4a.75.75 0 0 1 .75-.75h9.5a.75.75 0 0 1 0 1.5h-9.5A.75.75 0 0 1 2.5 4zm0 4a.75.75 0 0 1 .75-.75h9.5a.75.75 0 0 1 0 1.5h-9.5A.75.75 0 0 1 2.5 8zm0 4a.75.75 0 0 1 .75-.75h9.5a.75.75 0 0 1 0 1.5h-9.5a.75.75 0 0 1-.75-.75z"/></svg><span>目录</span>';
+
+      document.body.appendChild(toggle);
       document.body.appendChild(toc);
-      document.body.classList.add('has-toc');
+
+      var wideQuery = window.matchMedia ? window.matchMedia('(min-width: 1800px)') : null;
+      var setOpen = function (open) {
+        toc.classList.toggle('open', open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggle.setAttribute('aria-label', open ? '关闭文章目录' : '打开文章目录');
+      };
+
+      toggle.addEventListener('click', function () {
+        setOpen(!toc.classList.contains('open'));
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!toc.classList.contains('open')) return;
+        if (toc.contains(e.target) || toggle.contains(e.target)) return;
+        setOpen(false);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || !toc.classList.contains('open')) return;
+        setOpen(false);
+        toggle.focus();
+      });
 
       // 3. 滚动高亮当前章节（IntersectionObserver，复用入场动画机制）
       if ('IntersectionObserver' in window) {
@@ -356,13 +395,15 @@
 
       // 4. 平滑滚动（点击 TOC 链接）
       toc.addEventListener('click', function (e) {
-        if (e.target.tagName !== 'A') return;
+        var link = e.target && e.target.closest ? e.target.closest('a') : null;
+        if (!link || !toc.contains(link)) return;
         e.preventDefault();
-        var target = document.getElementById(e.target.getAttribute('data-toc-target'));
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          history.replaceState(null, '', '#' + target.id);
-        }
+        var target = document.getElementById(link.getAttribute('data-toc-target'));
+        if (!target) return;
+        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        history.replaceState(null, '', '#' + target.id);
+        if (!wideQuery || !wideQuery.matches) setOpen(false);
       });
 
       // --- 工具函数 ---
@@ -375,7 +416,7 @@
           .replace(/^-|-$/g, '');                 // 去首尾连字符
       }
       function escapeHtml(s) {
-        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       }
     })();
